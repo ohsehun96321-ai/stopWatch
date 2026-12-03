@@ -142,9 +142,9 @@
   // 걸러내기: 자사 키워드는 제목·요약 어디든, 나머지는 제목에 키워드가 있어야 남긴다. 잡음 규칙 적용 후 URL 중복 제거
   window.clipReport = (opt = {}) => {
     const own = new Set(opt.ownKeywords || []);
-    // 잡음 규칙: { 키워드: 제외할 정규식 }. references/keywords.md의 잡음 표를 보고 채운다 (아래는 업종 단어 예시)
     const noise = opt.noise || {
-      '치킨': /치킨게임|치킨으로|치킨 합작|\d치킨/, '사료': /역사\s*사료|사료 분석해|독립운동가 사료/
+      '정다운': /정다운\s*기자|정다운\s*[가-힣]{0,2}기자/, '사조': /문예사조|사조직|서예 사조|사조의 흐름/,
+      '치킨': /치킨게임|치킨으로|치킨 합작|\d치킨/, '사료': /역사\s*사료|사료 분석해|독립운동가 사료/, '하림': /하림\s*스님|\(하림\)|[가-힣]하림\s*(대표|씨|작가)/
     };
     const norm = s => (s || '').replace(/\s/g, '').toLowerCase();
     const seen = new Map();
@@ -153,7 +153,7 @@
       const hit = own.has(x.kw) ? norm(txt).includes(kn) : norm(x.title).includes(kn);
       if (!hit) continue;
       if (noise[x.kw] && noise[x.kw].test(txt)) continue;
-      if (opt.mustHave && opt.mustHave[x.kw] && !opt.mustHave[x.kw].test(txt)) continue;   // 회사명이 흔한 이름일 때: 함께 있어야 하는 단어
+      if (x.kw === '정다운' && !/오리|㈜정다운|정다운\(/.test(txt)) continue;
       const key = x.url;
       if (seen.has(key)) { seen.get(key).kws.add(x.kw); continue; }
       seen.set(key, { ...x, kws: new Set([x.kw]) });

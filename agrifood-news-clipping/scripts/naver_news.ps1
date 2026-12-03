@@ -2,7 +2,7 @@
 # 준비: 네이버 클라우드 플랫폼 콘솔 → NAVER API HUB → 서비스 이용 신청 → Application 등록(API: 뉴스) → 인증 정보의
 #       Client ID / Client Secret 을 사용자 환경 변수 NAVER_CLIENT_ID / NAVER_CLIENT_SECRET 에 직접 저장한다 (스크립트·대화에 키를 적지 않는다).
 #       (2026-07-31부터 developers.naver.com 에서는 검색 API 신규 발급이 막혔고, 옛 키는 API HUB에서 쓸 수 없다)
-# 사용: & naver_news.ps1 -Keywords "키워드1,키워드2,..." -Own "자사 키워드1,..." -Start "2026-12-02 08:00" -End "2026-12-03 08:00" -Out "<경로>\naver.tsv"
+# 사용: & naver_news.ps1 -Keywords "이지홀딩스,하림,..." -Own "이지홀딩스,..." -Start "2026-12-02 08:00" -End "2026-12-03 08:00" -Out "<경로>\naver.tsv"
 # 출력 TSV 열: portal 키워드 게재(KST) 매체 제목 요약 링크   (collect.js의 clipReport 출력과 같은 순서)
 param([string]$Keywords, [string]$Own = '', [string]$Start, [string]$End, [string]$Out, [int]$MaxStart = 1000)
 
@@ -17,10 +17,12 @@ $kst = [TimeZoneInfo]::FindSystemTimeZoneById('Korea Standard Time')
 $startT = [datetime]::ParseExact($Start, 'yyyy-MM-dd HH:mm', $null)
 $endT = [datetime]::ParseExact($End, 'yyyy-MM-dd HH:mm', $null)
 $ownSet = @{}; foreach ($o in $Own.Split(',')) { if ($o.Trim()) { $ownSet[$o.Trim()] = $true } }
-# 잡음 규칙: references/keywords.md의 잡음 표를 보고 채운다 (아래는 업종 단어 예시)
 $noise = @{
+  '정다운' = '정다운\s*기자|정다운\s*[가-힣]{0,2}기자'
+  '사조'   = '문예사조|사조직|서예 사조|사조의 흐름'
   '치킨'   = '치킨게임|치킨으로|치킨 합작|\d치킨'
   '사료'   = '역사\s*사료|사료 분석해|독립운동가 사료'
+  '하림'   = '하림\s*스님|\(하림\)|[가-힣]하림\s*(대표|씨|작가)'
 }
 Add-Type -AssemblyName System.Web
 function Clean($s) { [System.Web.HttpUtility]::HtmlDecode(($s -replace '<[^>]+>', '')).Trim() }
@@ -46,6 +48,7 @@ foreach ($kw in ($Keywords.Split(',') | ForEach-Object { $_.Trim() } | Where-Obj
       $hit = $(if ($ownSet.ContainsKey($kw)) { (Norm $txt).Contains((Norm $kw)) } else { (Norm $title).Contains((Norm $kw)) })
       if (-not $hit) { continue }
       if ($noise.ContainsKey($kw) -and ($txt -match $noise[$kw])) { continue }
+      if ($kw -eq '정다운' -and ($txt -notmatch '오리|㈜정다운|정다운\(')) { continue }
       $link = $(if ($it.originallink) { $it.originallink } else { $it.link })
       if ($seen.ContainsKey($link)) { continue }
       $seen[$link] = $true

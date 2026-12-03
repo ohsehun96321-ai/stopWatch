@@ -1,6 +1,6 @@
 ﻿# own_recent.ps1 — '참고(기간 밖 자사)' 칸용: 자사·계열사 키워드를 Daum에서 최근 7일 범위로 검색해
 #                  이번 기간 이전에 나왔고 지난 클리핑(md)에 없는 기사만 TSV로 저장한다.
-# 사용: & own_recent.ps1 -Own "자사 키워드1,자사 키워드2,..." -From "2026-11-26 08:00" -To "2026-12-02 08:00" -ClipDir "<clippings 폴더>" -Out "<임시>\own.tsv"
+# 사용: & own_recent.ps1 -Own "이지홀딩스,이지바이오,..." -From "2026-11-26 08:00" -To "2026-12-02 08:00" -ClipDir "<clippings 폴더>" -Out "<임시>\own.tsv"
 #   -From/-To: 참고 칸 범위 (보통 이번 기간 시작 7일 전 ~ 이번 기간 시작)
 # 출력 TSV 열: 키워드 게재 매체 제목 요약 링크
 # 제외 기준: (1) clippings\seen_urls.txt 에 있는 링크 (지난 클리핑에서 같은 사건으로 묶인 모든 기사), (2) 지난 클리핑 제목과 유사도 0.45 이상
@@ -46,6 +46,7 @@ foreach ($kw in ($Own.Split(',') | ForEach-Object { $_.Trim() } | Where-Object {
       $snip = $(if ($links.Count -gt 1) { Txt $links[1].Groups[2].Value } else { '' })
       $all = Txt $li.Value ' '
       if (-not (Norm "$title $snip").Contains((Norm $kw))) { continue }
+      if ($kw -eq '정다운' -and ("$title $snip" -notmatch '오리|㈜정다운|정다운\(')) { continue }
       $time = ''
       $vm = [regex]::Match($url, 'v\.daum\.net/v/(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})')
       if ($vm.Success) { $time = "$($vm.Groups[1].Value)-$($vm.Groups[2].Value)-$($vm.Groups[3].Value) $($vm.Groups[4].Value):$($vm.Groups[5].Value)" }

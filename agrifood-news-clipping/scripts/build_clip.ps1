@@ -249,18 +249,17 @@ try {
       $wsh.UsedRange.Font.Name = '맑은 고딕'
       $nRows = $hl.Count
       $groupsChart = @(
-        @{ T = '주요 지수 올해 추이 (첫 거래일 = 100)'; Grp = '시장 지표'; Skip = '원/' }
-        @{ T = '자사 주가 올해 추이 (첫 거래일 = 100)'; Grp = '자사 주가'; Skip = '' }
+        @{ T = '주요 지수 올해 추이 (첫 거래일 = 100)'; Pick = @('코스피','코스닥','다우존스 (미국)','나스닥 (미국)') }
+        @{ T = '자사 주가 올해 추이 (첫 거래일 = 100)'; Pick = @('이지홀딩스','마니커','마니커에프앤지','팜스토리','우리손에프앤지','옵티팜','정다운') }
       )
       foreach ($gc in $groupsChart) {
-        if (-not (@($hdr | Select-Object -Skip 1 | Where-Object { $_.Split('|')[0] -eq $gc.Grp }).Count)) { continue }
         $co = $wsm.ChartObjects().Add($wsm.Cells.Item(1,1).Left, $chartTop, 760, 360)
         $ch = $co.Chart
         $ch.ChartType = 4   # 꺾은선
         while ($ch.SeriesCollection().Count -gt 0) { $ch.SeriesCollection(1).Delete() }
         for ($k = 1; $k -lt $hdr.Count; $k++) {
-          $grp = $hdr[$k].Split('|')[0]; $nm = $hdr[$k].Split('|')[1]
-          if ($grp -ne $gc.Grp -or ($gc.Skip -and $nm.StartsWith($gc.Skip))) { continue }
+          $nm = $hdr[$k].Split('|')[1]
+          if ($gc.Pick -notcontains $nm) { continue }
           $sr = $ch.SeriesCollection().NewSeries()
           $sr.Name = $nm
           $sr.Values = $wsh.Range($wsh.Cells.Item(2,$k+1), $wsh.Cells.Item($nRows,$k+1))

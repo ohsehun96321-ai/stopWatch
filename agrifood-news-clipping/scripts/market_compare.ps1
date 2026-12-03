@@ -17,8 +17,7 @@ $series = @(
   @{ G = '시장 지표'; N = '다우존스 (미국)';          U = 'https://finance.daum.net/api/quote/US.DJI/days?symbolCode=US.DJI&pagination=true' }
   @{ G = '시장 지표'; N = '나스닥 (미국)';            U = 'https://finance.daum.net/api/quote/US.COMP/days?symbolCode=US.COMP&pagination=true' }
 )
-# ▼ 자사 상장사 이름과 Daum 금융 종목 코드(A + 6자리)를 넣는다. 예: '우리회사' = 'A000000'
-$stocks = [ordered]@{ '「자사1」' = 'A000000'; '「자사2」' = 'A000000' }
+$stocks = [ordered]@{ '이지홀딩스' = 'A035810'; '마니커' = 'A027740'; '마니커에프앤지' = 'A195500'; '팜스토리' = 'A027710'; '우리손에프앤지' = 'A073560'; '옵티팜' = 'A153710'; '정다운' = 'A208140' }
 foreach ($n in $stocks.Keys) { $c = $stocks[$n]; $series += @{ G = '자사 주가'; N = $n; U = "https://finance.daum.net/api/quote/$c/days?symbolCode=$c&pagination=true"; Won = $true } }
 
 function Get-History($url, $until) {

@@ -3,8 +3,10 @@
 #   -Date: 기간 마지막 거래일 (예: 기간이 12/2 08:00~12/3 08:00이면 12/2). 그날 장이 없었으면 그 이전 마지막 거래일을 쓴다.
 param([string]$Date)
 
-# ▼ 자사 상장사 이름과 Daum 금융 종목 코드(A + 6자리)를 넣는다
-$codes = [ordered]@{ '「자사1」' = 'A000000'; '「자사2」' = 'A000000' }
+$codes = [ordered]@{
+  '이지홀딩스' = 'A035810'; '마니커' = 'A027740'; '마니커에프앤지' = 'A195500'; '팜스토리' = 'A027710'
+  '우리손에프앤지' = 'A073560'; '옵티팜' = 'A153710'; '정다운' = 'A208140'
+}
 $target = [datetime]::ParseExact($Date, 'yyyy-MM-dd', $null)
 $h = @{ 'Referer' = 'https://finance.daum.net/'; 'User-Agent' = 'Mozilla/5.0'; 'Accept' = 'application/json' }
 $parts = New-Object System.Collections.Generic.List[string]
